@@ -1,0 +1,13 @@
+services:
+  identity:
+    build: { context: ., dockerfile: Dockerfile.identity }
+    ports: ['8001:8000']
+    volumes: ['./identity:/app']
+  catalog:
+    build: { context: ., dockerfile: Dockerfile.catalog }
+    ports: ['8002:8000']
+    volumes: ['./catalog:/app']
+  orders:
+    build: { context: ., dockerfile: Dockerfile.orders }
+    ports: ['8003:8000']
+    volumes: ['./orders:/app']

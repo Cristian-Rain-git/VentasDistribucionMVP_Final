@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "733030168496",
+    "project_id": "ventasdistribucionmvp",
+    "storage_bucket": "ventasdistribucionmvp.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:733030168496:android:7d31c553945d73c5ca8875",
+        "android_client_info": {
+          "package_name": "com.example.ventasdistribucion"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "733030168496-8le25atbkosl7voi190fb7k0tl5k1o2l.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.ventasdistribucion",
+            "certificate_hash": "2f31232a0c7c28d855b5930d18cba4de90895574"
+          }
+        },
+        {
+          "client_id": "733030168496-iscb1nsb8thtv466ea5vkfcu50df627m.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyACIornUcUEosVApzyfoQVcK9GncNCK9ps"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "733030168496-iscb1nsb8thtv466ea5vkfcu50df627m.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
