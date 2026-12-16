@@ -370,29 +370,170 @@ private fun HomeScreen(vm: AppViewModel, user: AppUser, apiStatus: String, open:
     Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp)) { Text(label, style=MaterialTheme.typography.bodyMedium); Text(value, style=MaterialTheme.typography.headlineMedium) } }
 }
 
+
 @Composable
 private fun ClientsScreen(vm: AppViewModel, user: AppUser) {
     val clients by vm.clients.collectAsState()
-    var name by remember { mutableStateOf("") }; var rut by remember { mutableStateOf("") }
-    var phone by remember { mutableStateOf("") }; var email by remember { mutableStateOf("") }; var address by remember { mutableStateOf("") }
-    val canEdit = user.role in listOf("Administrador","Vendedor")
-    Column {
-        Text("Clientes ficticios", style=MaterialTheme.typography.titleLarge)
-        OutlinedButton(onClick = { vm.syncClientsFromBackend() }, modifier = Modifier.fillMaxWidth()) { Text("Sincronizar clientes desde backend") }
-        if (canEdit) {
-            OutlinedTextField(name,{name=it},label={Text("Nombre")},modifier=Modifier.fillMaxWidth())
-            OutlinedTextField(rut,{rut=it},label={Text("RUT ficticio")},modifier=Modifier.fillMaxWidth())
-            OutlinedTextField(phone,{phone=it},label={Text("Teléfono de prueba")},modifier=Modifier.fillMaxWidth())
-            OutlinedTextField(email,{email=it},label={Text("Correo de prueba")},modifier=Modifier.fillMaxWidth())
-            OutlinedTextField(address,{address=it},label={Text("Dirección referencial")},modifier=Modifier.fillMaxWidth())
-            Button(onClick={vm.saveClient(name,rut,phone,email,address);name="";rut="";phone="";email="";address=""},modifier=Modifier.fillMaxWidth()) { Text("Guardar cliente") }
+
+    var name by remember { mutableStateOf("") }
+    var rut by remember { mutableStateOf("") }
+    var phone by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
+    var address by remember { mutableStateOf("") }
+
+    var editingClient by remember { mutableStateOf<Client?>(null) }
+
+    val canEdit = user.role in listOf("Administrador", "Vendedor")
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(bottom = 8.dp)
+    ) {
+        Text(
+            "Clientes ficticios",
+            style = MaterialTheme.typography.titleLarge
+        )
+
+        OutlinedButton(
+            onClick = { vm.syncClientsFromBackend() },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Sincronizar clientes desde backend")
         }
-        LazyColumn { items(clients) { c -> Card(Modifier.fillMaxWidth().padding(vertical=4.dp)) {
-            Column(Modifier.padding(12.dp)) {
-                Text(c.name,style=MaterialTheme.typography.titleMedium); Text("RUT: ${c.rut} · ${c.phone}"); Text(c.email); Text(c.address)
-                if (user.role=="Administrador") TextButton(onClick={vm.deleteClient(c)}) { Text("Eliminar") }
+
+        if (canEdit) {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text("Nombre") },
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            OutlinedTextField(
+                value = rut,
+                onValueChange = { rut = it },
+                label = { Text("RUT ficticio") },
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            OutlinedTextField(
+                value = phone,
+                onValueChange = { phone = it },
+                label = { Text("Teléfono de prueba") },
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            OutlinedTextField(
+                value = email,
+                onValueChange = { email = it },
+                label = { Text("Correo de prueba") },
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            OutlinedTextField(
+                value = address,
+                onValueChange = { address = it },
+                label = { Text("Dirección referencial") },
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Button(
+                onClick = {
+                    val current = editingClient
+
+                    if (current == null) {
+                        vm.saveClient(name, rut, phone, email, address)
+                    } else {
+                        vm.updateClient(
+                            current,
+                            name,
+                            rut,
+                            phone,
+                            email,
+                            address
+                        )
+                    }
+
+                    name = ""
+                    rut = ""
+                    phone = ""
+                    email = ""
+                    address = ""
+                    editingClient = null
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    if (editingClient == null) {
+                        "Guardar cliente"
+                    } else {
+                        "Actualizar cliente"
+                    }
+                )
             }
-        } } }
+
+            if (editingClient != null) {
+                TextButton(
+                    onClick = {
+                        editingClient = null
+                        name = ""
+                        rut = ""
+                        phone = ""
+                        email = ""
+                        address = ""
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Cancelar edición")
+                }
+            }
+        }
+
+        LazyColumn(
+            modifier = Modifier.weight(1f)
+        ) {
+            items(clients) { c ->
+                Card(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp)
+                ) {
+                    Column(Modifier.padding(12.dp)) {
+                        Text(
+                            c.name,
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        Text("RUT: ${c.rut} · ${c.phone}")
+                        Text(c.email)
+                        Text(c.address)
+
+                        if (canEdit) {
+                            TextButton(
+                                onClick = {
+                                    editingClient = c
+                                    name = c.name
+                                    rut = c.rut
+                                    phone = c.phone
+                                    email = c.email
+                                    address = c.address
+                                }
+                            ) {
+                                Text("Editar")
+                            }
+                        }
+
+                        if (user.role == "Administrador") {
+                            TextButton(
+                                onClick = { vm.deleteClient(c) }
+                            ) {
+                                Text("Eliminar")
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -490,36 +631,153 @@ private fun DeliveriesScreen(vm: AppViewModel, user: AppUser) {
 }
 
 
+
 @Composable
 private fun NativeResourcesPanel() {
     val context = LocalContext.current
     var coordinates by remember { mutableStateOf("Ubicación no consultada") }
     var photo by remember { mutableStateOf<Bitmap?>(null) }
-    val cameraLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) { photo = it }
-    val locationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
-        val allowed = grants[Manifest.permission.ACCESS_FINE_LOCATION] == true || grants[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+    var cameraMessage by remember { mutableStateOf("Permiso de cámara pendiente.") }
+    var mapsUrl by remember { mutableStateOf<String?>(null) }
+
+    val cameraLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.TakePicturePreview()
+    ) { photo = it }
+
+    val cameraPermission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            cameraMessage = "Permiso concedido."
+            cameraLauncher.launch(null)
+        } else {
+            cameraMessage = "Permiso de cámara denegado. Actívalo en Ajustes."
+        }
+    }
+
+    val locationPermission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { grants ->
+        val allowed =
+            grants[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+                    grants[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+
         if (allowed) {
             val manager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
-            val location = runCatching { manager.getLastKnownLocation(LocationManager.GPS_PROVIDER) ?: manager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER) }.getOrNull()
-            coordinates = if (location != null) "Latitud: ${location.latitude} · Longitud: ${location.longitude}" else "Permiso concedido; activa ubicación y vuelve a consultar."
-        } else coordinates = "Permiso de ubicación denegado"
+            val location = runCatching {
+                manager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
+                    ?: manager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
+            }.getOrNull()
+
+            if (location != null) {
+                coordinates = "Latitud: ${location.latitude} · Longitud: ${location.longitude}"
+                mapsUrl = "https://www.google.com/maps/search/?api=1&query=${location.latitude},${location.longitude}"
+            } else {
+                coordinates = "Permiso concedido; activa ubicación y vuelve a consultar."
+                mapsUrl = null
+            }
+        } else {
+            coordinates = "Permiso de ubicación denegado"
+            mapsUrl = null
+        }
     }
+
     Card(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(
+            Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             Text("Recursos nativos del dispositivo", style = MaterialTheme.typography.titleMedium)
-            OutlinedButton(onClick = {
-                val fine = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
-                val coarse = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
-                if (fine || coarse) {
-                    val manager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
-                    val location = runCatching { manager.getLastKnownLocation(LocationManager.GPS_PROVIDER) ?: manager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER) }.getOrNull()
-                    coordinates = if (location != null) "Latitud: ${location.latitude} · Longitud: ${location.longitude}" else "Sin ubicación reciente disponible"
-                } else locationPermission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
-            }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Filled.LocationOn, null); Text("Obtener ubicación GPS") }
+
+            OutlinedButton(
+                onClick = {
+                    val fine = ContextCompat.checkSelfPermission(
+                        context, Manifest.permission.ACCESS_FINE_LOCATION
+                    ) == PackageManager.PERMISSION_GRANTED
+
+                    val coarse = ContextCompat.checkSelfPermission(
+                        context, Manifest.permission.ACCESS_COARSE_LOCATION
+                    ) == PackageManager.PERMISSION_GRANTED
+
+                    if (fine || coarse) {
+                        val manager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+                        val location = runCatching {
+                            manager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
+                                ?: manager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
+                        }.getOrNull()
+
+                        if (location != null) {
+                            coordinates = "Latitud: ${location.latitude} · Longitud: ${location.longitude}"
+                            mapsUrl = "https://www.google.com/maps/search/?api=1&query=${location.latitude},${location.longitude}"
+                        } else {
+                            coordinates = "Sin ubicación reciente disponible"
+                            mapsUrl = null
+                        }
+                    } else {
+                        locationPermission.launch(
+                            arrayOf(
+                                Manifest.permission.ACCESS_FINE_LOCATION,
+                                Manifest.permission.ACCESS_COARSE_LOCATION
+                            )
+                        )
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(Icons.Filled.LocationOn, null)
+                Text("Obtener ubicación GPS")
+            }
+
             Text(coordinates, style = MaterialTheme.typography.bodySmall)
-            OutlinedButton(onClick = { cameraLauncher.launch(null) }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Filled.CameraAlt, null); Text("Abrir cámara y capturar evidencia") }
-            photo?.let { Image(bitmap = it.asImageBitmap(), contentDescription = "Fotografía capturada", modifier = Modifier.fillMaxWidth().height(180.dp)) }
-            Text("La cámara y la ubicación se solicitan al usuario en tiempo de ejecución.", style = MaterialTheme.typography.bodySmall)
+
+            if (mapsUrl != null) {
+                OutlinedButton(
+                    onClick = {
+                        val intent = android.content.Intent(
+                            android.content.Intent.ACTION_VIEW,
+                            android.net.Uri.parse(mapsUrl)
+                        )
+                        context.startActivity(intent)
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Filled.Map, null)
+                    Text("Ver ubicación en Google Maps")
+                }
+            }
+
+            OutlinedButton(
+                onClick = {
+                    val cameraGranted = ContextCompat.checkSelfPermission(
+                        context, Manifest.permission.CAMERA
+                    ) == PackageManager.PERMISSION_GRANTED
+
+                    if (cameraGranted) {
+                        cameraLauncher.launch(null)
+                    } else {
+                        cameraPermission.launch(Manifest.permission.CAMERA)
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(Icons.Filled.CameraAlt, null)
+                Text("Abrir cámara y capturar evidencia")
+            }
+
+            Text(cameraMessage, style = MaterialTheme.typography.bodySmall)
+
+            photo?.let {
+                Image(
+                    bitmap = it.asImageBitmap(),
+                    contentDescription = "Fotografía capturada",
+                    modifier = Modifier.fillMaxWidth().height(180.dp)
+                )
+            }
+
+            Text(
+                "La cámara y la ubicación se solicitan al usuario en tiempo de ejecución.",
+                style = MaterialTheme.typography.bodySmall
+            )
         }
     }
 }
